@@ -4,7 +4,7 @@ A complete Spring Boot REST API for an e-commerce platform with Razorpay payment
 
 ## 📋 Table of Contents
 
-- [Features](#-features-implemented)
+- [Features](#-features)
 - [Technology Stack](#-technology-stack)
 - [Project Structure](#-project-structure)
 - [API Documentation](#-api-documentation)
@@ -15,7 +15,7 @@ A complete Spring Boot REST API for an e-commerce platform with Razorpay payment
 - [Payment Flow](#-payment-flow)
 - [Database Schema](#-database-schema)
 
-## 🚀 Features Implemented
+## 🚀 Features
 
 ### ✅ Product Management
 - Create new products with name, description, price, and stock
@@ -57,44 +57,28 @@ A complete Spring Boot REST API for an e-commerce platform with Razorpay payment
 ## 📦 Project Structure
 
 ```
-pratice/
+.
 ├── pom.xml                                    # Maven dependencies
-├── README.md                                  # This file
-├── SUBMISSION_CHECKLIST.md                    # Submission checklist
-└── src/
-    └── main/
-        ├── java/org/example/
-        │   ├── EcommerceApplication.java     # Main Spring Boot application
-        │   ├── controller/                    # REST Controllers (4 files)
-        │   │   ├── ProductController.java
-        │   │   ├── CartController.java
-        │   │   ├── OrderController.java
-        │   │   └── WebhookController.java
-        │   ├── service/                       # Business Logic (4 files)
-        │   │   ├── ProductService.java
-        │   │   ├── CartService.java
-        │   │   ├── OrderService.java
-        │   │   └── PaymentService.java
-        │   ├── repository/                   # Data Access Layer (6 files)
-        │   │   ├── ProductRepository.java
-        │   │   ├── CartRepository.java
-        │   │   ├── OrderRepository.java
-        │   │   ├── OrderItemRepository.java
-        │   │   ├── PaymentRepository.java
-        │   │   └── UserRepository.java
-        │   ├── model/                        # Entity Models (6 files)
-        │   │   ├── Product.java
-        │   │   ├── User.java
-        │   │   ├── CartItem.java
-        │   │   ├── Order.java
-        │   │   ├── OrderItem.java
-        │   │   └── Payment.java
-        │   └── dto/                          # Data Transfer Objects (3 files)
-        │       ├── ProductRequest.java
-        │       ├── AddToCartRequest.java
-        │       └── PaymentWebhookRequest.java
-        └── resources/
-            └── application.properties        # Configuration file
+├── README.md
+├── .env.example                               # Environment variables template
+└── src/main/
+    ├── java/org/example/
+    │   ├── EcommerceApplication.java          # Spring Boot entry point
+    │   ├── controller/                        # REST controllers
+    │   │   ├── ProductController.java
+    │   │   ├── CartController.java
+    │   │   ├── OrderController.java
+    │   │   └── WebhookController.java         # Razorpay payment webhook
+    │   ├── service/                           # Business logic
+    │   │   ├── ProductService.java
+    │   │   ├── CartService.java
+    │   │   ├── OrderService.java              # Stock validation, order items, totals
+    │   │   └── PaymentService.java            # Razorpay orders + HMAC signature verification
+    │   ├── repository/                        # Spring Data MongoDB repositories
+    │   ├── model/                             # Product, User, CartItem, Order, OrderItem, Payment
+    │   └── dto/                               # Request/response objects
+    └── resources/
+        └── application.properties             # Reads config from environment variables
 ```
 
 ## 📝 API Documentation
@@ -258,92 +242,63 @@ Content-Type: application/json
 
 ### Prerequisites
 
-- **Java**: JDK 17 or higher
-- **Maven**: 3.6+ (or use Maven wrapper)
-- **MongoDB**: MongoDB Atlas account (or local MongoDB instance)
-- **Razorpay Account**: Test/Live API keys
-- **IDE**: IntelliJ IDEA (recommended) or any Java IDE
+- **Java** 17 or higher
+- **Maven** 3.6+
+- **MongoDB** (MongoDB Atlas free tier or a local instance)
+- **Razorpay** account with test API keys
 
-### Installation Steps
+### Steps
 
-1. **Clone or Download the Project**
+1. **Clone the repository**
    ```bash
-   cd /path/to/pratice
+   git clone https://github.com/PiyushhBansal/ecommerce_backend.git
+   cd ecommerce_backend
    ```
 
-2. **Open in IntelliJ IDEA**
-   - File → Open → Select `pratice` folder
-   - IntelliJ will detect Maven project automatically
+2. **Set environment variables** (copy `.env.example` and fill in your values)
+   ```bash
+   export MONGODB_URI="mongodb+srv://<user>:<password>@<cluster>.mongodb.net/ecommerce"
+   export RAZORPAY_KEY_ID="rzp_test_xxxxxxxxxxxxx"
+   export RAZORPAY_KEY_SECRET="your_razorpay_secret"
+   ```
 
-3. **Wait for Maven Sync**
-   - IntelliJ will download all dependencies automatically
-   - Check bottom-right corner for progress
-   - This may take 2-5 minutes on first run
-
-4. **Configure Application Properties**
-   - Open `src/main/resources/application.properties`
-   - Update MongoDB connection string
-   - Add Razorpay API keys
+3. **Build**
+   ```bash
+   mvn clean package
+   ```
 
 ## 🔧 Configuration
 
-### Application Properties
-
-Edit `src/main/resources/application.properties`:
+`application.properties` reads everything from the environment, so no secrets live in the repo:
 
 ```properties
-# MongoDB Configuration
-spring.data.mongodb.uri=mongodb+srv://username:password@cluster.mongodb.net/database?appName=AppName
-
-# Server Configuration
-server.port=8081
-
-# Razorpay Configuration
-razorpay.key.id=rzp_test_xxxxxxxxxxxxx
-razorpay.key.secret=your_razorpay_secret_key
+spring.data.mongodb.uri=${MONGODB_URI:mongodb://localhost:27017/ecommerce}
+server.port=${SERVER_PORT:8081}
+razorpay.key.id=${RAZORPAY_KEY_ID:}
+razorpay.key.secret=${RAZORPAY_KEY_SECRET:}
 ```
 
-### MongoDB Setup
-
-1. Create account at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. Create a cluster (free tier available)
-3. Get connection string
-4. Update `application.properties` with your connection string
-
-### Razorpay Setup
-
-1. Sign up at [Razorpay](https://razorpay.com)
-2. Go to Dashboard → Settings → API Keys
-3. Generate test API keys
-4. Update `application.properties` with Key ID and Secret
+| Variable | Purpose | Default |
+|---|---|---|
+| `MONGODB_URI` | MongoDB connection string | `mongodb://localhost:27017/ecommerce` |
+| `SERVER_PORT` | HTTP port | `8081` |
+| `RAZORPAY_KEY_ID` | Razorpay key id from Dashboard → Settings → API Keys | none |
+| `RAZORPAY_KEY_SECRET` | Razorpay key secret, used to verify webhook signatures | none |
 
 ## 🏃 Running the Application
-
-### Method 1: IntelliJ IDEA (Recommended)
-
-1. Open `EcommerceApplication.java`
-2. Right-click → Run 'EcommerceApplication.main()'
-3. Or click the green play button ▶️
-4. Check console for: `Started EcommerceApplication`
-
-### Method 2: Maven Command Line
 
 ```bash
 mvn spring-boot:run
 ```
 
-### Method 3: Build JAR and Run
+or build the JAR and run it:
 
 ```bash
 mvn clean package
 java -jar target/ecommerce-0.0.1-SNAPSHOT.jar
 ```
 
-### Verify Application is Running
-
-- Check console for: `Tomcat started on port 8081`
-- Open browser: `http://localhost:8081/api/products`
-- Should return: `[]` (empty array)
+The console prints `Tomcat started on port 8081`. `GET http://localhost:8081/api/products` returns `[]` on a fresh database.
 
 ## 🧪 Testing
 
@@ -497,17 +452,6 @@ curl -X POST http://localhost:8081/api/orders \
    }
    ```
 
-## ✅ Assignment Requirements Checklist
-
-- [x] **User Model** - Created with id, name, email, createdAt
-- [x] **OrderItem Model** - Created as MongoDB document with orderId, productId, quantity, price
-- [x] **GET /api/products** - Returns all products
-- [x] **GET /api/cart/{userId}** - Returns user's cart items
-- [x] **OrderItems Persistence** - Saved when order is created
-- [x] **Razorpay Integration** - Complete payment flow implemented
-- [x] **Webhook Handler** - Signature verification and status updates
-- [x] **Payment Status Management** - Updates both Payment and Order entities
-
 ## 🔒 Security Features
 
 - ✅ Razorpay signature verification for webhook security
@@ -535,16 +479,6 @@ Potential improvements:
 - Inventory management dashboard
 - Admin panel for product management
 
-## 📄 License
-
-This project is created for educational purposes as part of an assignment.
-
 ## 👤 Author
 
-Created as part of e-commerce backend development assignment.
-
----
-
-**Status**: ✅ **Production Ready** | **Tested** | **Documented**
-
-For questions or issues, please refer to the code comments or contact the development team.
+**Piyush Bansal** · [GitHub](https://github.com/PiyushhBansal) · [LinkedIn](https://www.linkedin.com/in/piyush-bansal-7463ab30b/)
